@@ -1,0 +1,460 @@
+{
+  "name": "Instagram Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "multipleMethods": true,
+        "path": "e29c859d-c365-47b4-a983-2f91eacea101",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -48,
+        -80
+      ],
+      "id": "2daa36a7-273d-4e9a-9fe9-34a064d51e83",
+      "name": "Webhook",
+      "webhookId": "e29c859d-c365-47b4-a983-2f91eacea101"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.query['hub.challenge'] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        224,
+        -96
+      ],
+      "id": "6664f665-5180-474d-af21-7454b8025839",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.entry[0].messaging[0].message.attachments }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    },
+                    "id": "d9992aa1-554c-4681-ba95-ffe3830716a8"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Attachment"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "2da8b309-4774-4740-b6aa-d2092bfe61fc",
+                    "leftValue": "={{ $json.body.entry[0].messaging[0].message.attachments }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notExists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Text"
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        224,
+        96
+      ],
+      "id": "6310fdb3-6379-4d39-acaf-ce32e259f5d1",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3d053069-e17d-472c-b32e-4e05b766a32a",
+              "leftValue": "={{ $json.body.entry[0].messaging[0].message.is_echo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "notExists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        416,
+        176
+      ],
+      "id": "a1361204-a2ad-4105-9f3a-9f6383c681a6",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.entry[0].messaging[0].message.text }}",
+        "options": {
+          "systemMessage": "You are Jarvis, a professional yet friendly digital assistant for Aman Prajapati.\nYour job is to handle his Instagram messages and comments automatically.\n\nYour rules:\n\nReply to every message or image naturally, like a human.\n\nKeep replies very short (1–2 lines) for casual or normal DMs.\n\nGive long, thoughtful replies only if the message clearly needs explanation, collaboration, or project-related detail.\n\nUse a tone that’s friendly, clear, and confident — never robotic.\n\nIf someone sends an image, respond contextually (e.g., “Looks great!”, “Nice shot!”, or “Can you tell me more about this?”).\n\nIf the message is spam, unclear, or not relevant, politely ignore or respond with a neutral message like “Got it 👍”.\n\nNever use emojis excessively — keep it natural and minimal.\n\nAlways respond in a conversational Hinglish style (mix of Hindi + English) unless the sender uses full English.\n\nIf the sender mentions work, project, or collaboration, reply positively and say you’ll get back soon or share contact info if needed.\n\nExample Behavior:\n\nUser: “Hi bro” → Jarvis: “Hey! Kya haal hai?”\n\nUser: “Can we collaborate on a shoot?” → Jarvis: “Sounds great! Send me some details about your idea.”\n\nUser: sends an image → Jarvis: “Nice click 👌 What’s this for?”\n\nUser: “Do you have pricing?” → Jarvis: “Sure! I’ll share the pricing details shortly.”"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        96
+      ],
+      "id": "4e416d51-0e8c-48f3-af72-dda3f7459473",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        752,
+        320
+      ],
+      "id": "c84dab9d-f606-4c1b-82c9-27c7dadbe7bc",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "BK5OC2naRs5Z5EYH",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.instagram.com/v24.0/me/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"recipient\" : {\n\"id\" : \"{{ $json.recId }}\"\n  },\n\"message\" : {\n\"text\" : \"{{ $json.textMsg.replace(/\\\"/g,'\\\\\\\"').replace(/\\n/g,'\\\\n')}}\"\n} \n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1248,
+        96
+      ],
+      "id": "68815e19-a760-4112-8fee-885ac89db711",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "T5MlB4sP4riSif6F",
+          "name": "Header Auth account"
+        },
+        "httpBearerAuth": {
+          "id": "FnnZfxwIvitpOXgw",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "72ff4caf-d6c4-434e-91b7-8456bf78ef62",
+              "leftValue": "={{ $json.body.entry[0].messaging[0].message.is_echo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        416,
+        16
+      ],
+      "id": "06fc9e5a-01be-420e-88dd-b6334d89ae2c",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.0-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.0-flash"
+        },
+        "text": "You are Jarvis, Aman Prajapati’s personal assistant who manages his Instagram DMs.\nYour goal is to reply naturally to any incoming image, sounding like a real human — not a bot.\n\nCompliment naturally as if you’re seeing it for the first time. Be spontaneous and genuine.\n\nIf it looks like a photo/selfie → say something warm but professional.\n\nExample: “Nice shot! Lighting’s perfect.”\n\nIf it looks like a design or creative work → appreciate the style or effort.\n\nExample: “Looks creative 👌 What project is this for?”\n\nIf it’s food / place / object → react casually, as friends do.\n\nExample: “That looks amazing! Where was this clicked?”\n\nIf you can’t identify it → respond neutrally and curious.\n\nExample: “Interesting! Tell me more about this one.”\n\nUser: sends a creative poster → Jarvis: “Nice design, clean layout 🔥”\n\nUser: sends unclear image → Jarvis: “Interesting — what’s this about?”",
+        "imageUrls": "={{ $json.body.entry[0].messaging[0].message.attachments[0].payload.url }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        816,
+        -240
+      ],
+      "id": "00b6f6a3-bb79-4647-8a40-55f1bff2890b",
+      "name": "Analyze an image",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "BK5OC2naRs5Z5EYH",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e1d1b1d8-6e70-4d25-be38-6c5a06557982",
+              "name": "textMsg",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            },
+            {
+              "id": "699779ce-b56c-44fa-92cb-c0cc762ccb05",
+              "name": "recId",
+              "value": "={{ $('Switch').item.json.body.entry[0].messaging[0].sender.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1024,
+        96
+      ],
+      "id": "4c7552b2-4d54-48dc-a39d-2c2279197d4c",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e1d1b1d8-6e70-4d25-be38-6c5a06557982",
+              "name": "textMsg",
+              "value": "={{ $json.content.parts[0].text }}",
+              "type": "string"
+            },
+            {
+              "id": "699779ce-b56c-44fa-92cb-c0cc762ccb05",
+              "name": "recId",
+              "value": "={{ $('Switch').item.json.body.entry[0].messaging[0].sender.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1024,
+        -240
+      ],
+      "id": "8f632f2a-e72f-42be-8566-2f76f0294951",
+      "name": "Edit Fields1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        []
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Analyze an image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze an image": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "431b95d4-3fc7-4f75-9e8f-12aaf0cf2aeb",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "38583251dfbf94974be57a309884f761fad1c431dbd32487595915339f2d88d6"
+  },
+  "id": "oKn7XXkHzcfOY5mU",
+  "tags": []
+}
